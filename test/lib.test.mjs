@@ -47,6 +47,27 @@ test('Arena: un modelo por fila y con su precio', () => {
   assert.equal(nameKey('Claude Opus 5.6 (High)'), nameKey('claude-opus-5-6'));
 });
 
+test('descarta enrutadores y modelos ya retirados', () => {
+  const m = parseModels([
+    raw('a/router', 'A: Router', 0, 0, null, { architecture: { output_modalities: ['text'], tokenizer: 'Router' } }),
+    raw('a/viejo', 'A: Viejo', 1, 1, null, { expiration_date: '2026-01-01' }),
+    raw('a/hoy', 'A: Hoy', 1, 1, null, { expiration_date: '2026-01-02' }),
+  ], '2026-01-02');
+  assert.deepEqual(m.map((x) => [x.name, x.retires]), [['Hoy', '2026-01-02']]);
+});
+
+test('unifica el fabricante cuando el nombre no lo trae', () => {
+  const m = parseModels([raw('amazon/a', 'Amazon: A', 1, 1, null), raw('amazon/b', 'B', 1, 1, null)]);
+  assert.deepEqual(m.map((x) => x.maker), ['Amazon', 'Amazon']);
+});
+
+test('Arena no confunde versiones con precios distintos', () => {
+  const m = parseModels([raw('o/4o', 'O: GPT-4o', 2.5, 10, null), raw('o/4o-old', 'O: GPT-4o (2024-05-13)', 5, 15, null)]);
+  const row = { model_name: 'GPT-4o', rating: 1, rating_lower: 0, rating_upper: 2, vote_count: 1, organization: 'o' };
+  assert.equal(parseArena([row], m)[0].in, 2.5);
+  assert.notEqual(nameKey('Command A'), nameKey('Command A+'));
+});
+
 test('el historial guarda una sola entrada por día', () => {
   const r = (name) => ({ general: [{ name }] });
   let h = updateHistory([], '2026-01-01', r('A'));

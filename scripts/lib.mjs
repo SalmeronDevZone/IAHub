@@ -4,17 +4,26 @@ const perMillion = (v) => Math.round(Number(v) * 1e6 * 1e4) / 1e4;
 
 /** "Claude Opus 5.6 (High)" y "claude-opus-5-6" acaban siendo la misma clave. */
 export const nameKey = (name) =>
-  name.replace(/\([^)]*\)/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  name.replace(/\([^)]*\)/g, '').toLowerCase().replaceAll('+', 'plus').replace(/[^a-z0-9]/g, '');
 
 export const baseName = (name) => name.replace(/\s*\([^)]*\)\s*$/, '').trim();
 
 /** Precio de referencia: 3 tokens de entrada por cada 1 de salida. */
 export const blended = (m) => (m.in == null ? null : (3 * m.in + m.out) / 4);
 
-export function parseModels(raw) {
+export function parseModels(raw, today = new Date().toISOString().slice(0, 10)) {
+  // Algunos nombres llegan sin fabricante: se toma de otro modelo del mismo catálogo.
+  const makers = new Map(raw.filter((m) => m.name.includes(': ') && !m.id.startsWith('~'))
+    .map((m) => [m.id.split('/')[0], m.name.slice(0, m.name.indexOf(': '))]));
+  const makerOf = (id) => {
+    const slug = id.split('/')[0];
+    return makers.get(slug) ?? slug[0].toUpperCase() + slug.slice(1);
+  };
   return raw
     // Fuera variantes (:free, :batch...), alias (~...) y enrutadores (precio -1).
     .filter((m) => !m.id.startsWith('~') && !m.id.includes(':'))
+    .filter((m) => m.architecture?.tokenizer !== 'Router')
+    .filter((m) => !m.expiration_date || m.expiration_date.slice(0, 10) >= today)
     .filter((m) => Number(m.pricing?.prompt) >= 0 && Number(m.pricing?.completion) >= 0)
     .filter((m) => m.architecture?.output_modalities?.includes('text'))
     .map((m) => {
@@ -27,11 +36,12 @@ export function parseModels(raw) {
       return {
         id: m.id,
         name: cut > 0 ? m.name.slice(cut + 2) : m.name,
-        maker: cut > 0 ? m.name.slice(0, cut) : m.id.split('/')[0],
+        maker: cut > 0 ? m.name.slice(0, cut) : makerOf(m.id),
         date: new Date(m.created * 1000).toISOString().slice(0, 10),
         in: priced ? input : null,
         out: priced ? output : null,
         surchargeFrom: m.pricing.overrides?.[0]?.min_prompt_tokens ?? null,
+        retires: m.expiration_date?.slice(0, 10) ?? null,
         context: m.context_length ?? null,
         open: Boolean(m.is_open_weight),
         general: aa.intelligence_index ?? null,
@@ -43,7 +53,12 @@ export function parseModels(raw) {
 
 /** Un modelo por fila: Arena lista el mismo modelo con varios niveles de esfuerzo. */
 export function parseArena(rows, models) {
-  const byKey = new Map(models.map((m) => [nameKey(m.name), m]));
+  // "GPT-4o" debe enlazar con "GPT-4o", no con "GPT-4o (2024-05-13)", que cuesta otra cosa.
+  const byKey = new Map();
+  const dated = (m) => Number(m.name.includes('('));
+  for (const m of [...models].sort((a, b) => dated(a) - dated(b))) {
+    if (!byKey.has(nameKey(m.name))) byKey.set(nameKey(m.name), m);
+  }
   const seen = new Set();
   return [...rows]
     .sort((a, b) => b.rating - a.rating)

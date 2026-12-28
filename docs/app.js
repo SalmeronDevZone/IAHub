@@ -34,6 +34,17 @@ let shown = PAGE;
 const criterion = () => $('criterion').value;
 const ranking = () => data.rankings[criterion()];
 
+/** Avisa si alguien del top 3 empata a puntos con otro modelo. */
+function tieNote() {
+  if (!['general', 'code'].includes(criterion())) return '';
+  const list = ranking();
+  const notes = [...new Set(list.slice(0, 3).map((m) => m.score))]
+    .map((score) => list.filter((m) => m.score === score))
+    .filter((tied) => tied.length > 1)
+    .map((tied) => ` Empatan a ${num(tied[0].score, 1)}: ${tied.map((m) => m.name).join(', ')}; va delante el más barato.`);
+  return notes.join('');
+}
+
 function renderPodium() {
   const top = ranking().slice(0, 3);
   const people = criterion() === 'people';
@@ -51,7 +62,7 @@ function renderPodium() {
       : el('span', { className: 'price' }, `${usd(m.in)} / ${usd(m.out)}`,
         el('small', { textContent: 'entrada / salida' })),
   )));
-  $('explain').textContent = `${EXPLAIN[criterion()]} Precios por millón de tokens.`
+  $('explain').textContent = `${EXPLAIN[criterion()]}${tieNote()} Precios por millón de tokens.`
     + (people ? ` Clasificación publicada el ${day(data.arenaDate)}.` : '');
 }
 
@@ -79,7 +90,8 @@ function renderModels() {
     .filter((m) => words.every((w) => `${m.maker} ${m.name} ${m.id}`.toLowerCase().includes(w)))
     .sort(SORTS[$('sort').value]);
   $('rows').replaceChildren(...list.slice(0, shown).map((m) => el('tr', {},
-    el('th', { scope: 'row' }, m.name, el('small', { textContent: m.maker + (m.open ? ' · pesos abiertos' : '') })),
+    el('th', { scope: 'row' }, m.name, el('small', { textContent: m.maker + (m.open ? ' · pesos abiertos' : '')
+      + (m.retires ? ` · se retira el ${day(m.retires)}` : '') })),
     el('td', { textContent: day(m.date) }),
     el('td', { className: 'n', textContent: m.in == null ? '—' : usd(m.in) + (m.surchargeFrom ? ' †' : '') }),
     el('td', { className: 'n', textContent: m.out == null ? '—' : usd(m.out) + (m.surchargeFrom ? ' †' : '') }),

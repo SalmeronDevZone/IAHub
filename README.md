@@ -24,6 +24,17 @@ Una acción de GitHub se ejecuta cada mañana, descarga los datos, los guarda en
 
 Los precios son de tarifa. Los modelos que razonan gastan más tokens por tarea, así que el coste real puede variar.
 
+## Auditor de calidad
+
+`scripts/audit.mjs` revisa cada día, antes de publicar:
+
+- **Datos:** precios y notas iguales a los de la fuente, clasificaciones bien ordenadas, sin duplicados, modelos retirados ni saltos sospechosos.
+- **Página:** la abre en un navegador real con los cuatro criterios y comprueba que muestra lo que dicen los datos.
+- **Accesibilidad y privacidad:** contraste, etiquetas y que no se cargue nada de terceros.
+- **Enlaces:** que respondan.
+
+Un **error** detiene la publicación y la web conserva los datos anteriores. Un **aviso** solo queda en el informe, visible en cada ejecución de la pestaña Actions.
+
 ## En tu ordenador
 
 Necesitas Node 24 o posterior. No hay dependencias que instalar.
@@ -31,6 +42,7 @@ Necesitas Node 24 o posterior. No hay dependencias que instalar.
 ```sh
 node --test                 # pruebas
 node scripts/update.mjs     # descarga los datos de hoy
+node scripts/audit.mjs      # pasa el auditor
 npx serve docs              # abre la web
 ```
 

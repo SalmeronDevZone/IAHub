@@ -38,7 +38,9 @@ const readData = async (name, fallback) => {
 const previous = await readData('latest.json', null);
 const history = await readData('history.json', []);
 
-const models = parseModels((await getJson(OPENROUTER)).data);
+const now = new Date();
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(now);
+const models = parseModels((await getJson(OPENROUTER)).data, today);
 const scored = models.filter((m) => m.general != null).length;
 // Mejor fallar y conservar los datos de ayer que publicar una tabla vacía.
 if (models.length < 50 || scored < 10) {
@@ -58,8 +60,6 @@ try {
   arenaDate = previous.arenaDate;
 }
 
-const now = new Date();
-const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(now);
 const rankings = buildRankings(models, arena);
 
 await writeFile(new URL('latest.json', DATA),

@@ -32,6 +32,8 @@ jobs:
           node-version: 24
       - run: node --test
       - run: node scripts/update.mjs
+      # Si el auditor encuentra un error, no se guarda ni se publica nada.
+      - run: node scripts/audit.mjs
       - name: Guardar los datos del día
         run: |
           git config user.name 'github-actions[bot]'
