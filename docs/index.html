@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Qué IA va mejor hoy? · IAHub</title>
+<meta name="description" content="El top 3 de modelos de IA, sus precios por token y los últimos lanzamientos. Se actualiza solo cada día.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23264bd8'/><path d='M7 25V17h5v8zm7 0V7h5v18zm7 0V13h5v12z' fill='%23ffd23f'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Atkinson+Hyperlegible+Next:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="stamp"><strong>IAHub</strong> <span id="stamp">Cargando datos…</span></p>
+    <p id="stale" class="notice" hidden></p>
+    <h1>
+      <span class="ask">Hoy, la mejor IA
+        <label class="sr" for="criterion">Criterio</label>
+        <select id="criterion">
+          <option value="general">en general</option>
+          <option value="code">para programar</option>
+          <option value="people">según la gente</option>
+          <option value="value">en calidad-precio</option>
+        </select> es</span>
+      <span id="winner" class="winner" aria-live="polite">…</span>
+    </h1>
+    <ol id="podium" class="podium"></ol>
+    <p id="explain" class="explain"></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="h-cost">
+    <h2 id="h-cost">Cuánto gastarías</h2>
+    <p>Pon tu uso mensual y compara los diez primeros del criterio elegido arriba. 1.000 tokens son unas 750 palabras en inglés, algo menos en español.</p>
+    <div class="controls">
+      <label>Tokens de entrada al mes <input id="tin" type="number" min="0" step="100000" value="3000000"></label>
+      <label>Tokens de salida al mes <input id="tout" type="number" min="0" step="100000" value="1000000"></label>
+    </div>
+    <ol id="cost" class="bars"></ol>
+  </section>
+
+  <section aria-labelledby="h-models">
+    <h2 id="h-models">Últimos modelos y precios</h2>
+    <p>Dólares por millón de tokens. La fecha es la de alta en OpenRouter.</p>
+    <div class="controls">
+      <label>Buscar <input id="q" type="search" placeholder="Claude, Gemini, DeepSeek…"></label>
+      <label>Ordenar por
+        <select id="sort">
+          <option value="date">Más recientes</option>
+          <option value="general">Mejor nota</option>
+          <option value="price">Más baratos</option>
+        </select>
+      </label>
+    </div>
+    <div class="scroll" tabindex="0" role="region" aria-labelledby="h-models">
+      <table>
+        <thead><tr><th scope="col">Modelo</th><th scope="col">Fecha</th><th scope="col" class="n">Entrada</th><th scope="col" class="n">Salida</th><th scope="col" class="n">Contexto</th><th scope="col" class="n">Nota</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p id="empty" hidden>Ningún modelo coincide. Prueba con el nombre del fabricante.</p>
+    <button id="more" type="button">Ver más modelos</button>
+  </section>
+
+  <section aria-labelledby="h-hist">
+    <h2 id="h-hist">Quién ha ido primero</h2>
+    <p id="hist-note"></p>
+    <ol id="history" class="history"></ol>
+  </section>
+
+  <section aria-labelledby="h-how">
+    <h2 id="h-how">De dónde sale todo esto</h2>
+    <dl>
+      <dt>En general y para programar</dt>
+      <dd>Intelligence Index y Coding Agent Index de <a href="https://artificialanalysis.ai">Artificial Analysis</a>, publicados a través de <a href="https://openrouter.ai/models">OpenRouter</a>. Si dos modelos empatan, va delante el más barato.</dd>
+      <dt>Según la gente</dt>
+      <dd>Votos a ciegas de usuarios en <a href="https://arena.ai/leaderboard">Arena</a> (<a href="https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset">datos</a>, CC BY 4.0). De cada modelo se muestra solo su mejor configuración.</dd>
+      <dt>En calidad-precio</dt>
+      <dd>Los modelos que llegan al menos al 80 % de la nota del líder general, ordenados del más barato al más caro (tres tokens de entrada por uno de salida).</dd>
+      <dt>Qué no mide</dt>
+      <dd>Los precios son de tarifa, sin caché ni descuentos por lotes. Algunos modelos cobran más con textos muy largos (†), y los que razonan generan más tokens de salida para la misma tarea, así que tu factura real puede variar. Los modelos sin nota aún no se han evaluado.</dd>
+    </dl>
+  </section>
+</main>
+<footer class="wrap"><p>Gratis, sin cuentas ni rastreadores. <a href="https://github.com/SalmeronDevZone/IAHub">Código en GitHub</a></p></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
